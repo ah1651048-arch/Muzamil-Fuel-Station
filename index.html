@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Muzamil Fuel Station | Premium Management</title>
+    <!-- Google Fonts & simple styling -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <!-- Chart.js CDN for weekly/monthly charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        body {
+            background: #f0f4f8;
+            padding: 24px 20px;
+            color: #1a2c3e;
+        }
+        .dashboard-container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        /* header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+            border-bottom: 2px solid #dce5ef;
+            padding-bottom: 12px;
+        }
+        .title h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1e4b2e, #2b7a4b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+        .title p {
+            color: #4a627a;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        .date-badge {
+            background: white;
+            padding: 8px 20px;
+            border-radius: 60px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+            font-weight: 500;
+            font-size: 0.9rem;
+            border: 1px solid #cbdde9;
+        }
+        /* grid cards */
+        .fuel-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 28px;
+            margin-bottom: 40px;
+        }
+        .fuel-card {
+            flex: 1;
+            min-width: 320px;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.05);
+            padding: 1.5rem 1.8rem;
+            transition: all 0.2s;
+            border: 1px solid #e2edf2;
+        }
+        .fuel-card h2 {
+            font-size: 1.7rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .fuel-card.petrol h2 { color: #d45a2b; }
+        .fuel-card.diesel h2 { color: #2c6e3f; }
+        .input-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+            background: #f9fafc;
+            padding: 14px;
+            border-radius: 24px;
+        }
+        .input-group {
+            flex: 1;
+            min-width: 110px;
+        }
+        .input-group label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #5b7a9a;
+            display: block;
+        }
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 10px 8px;
+            border: 1px solid #cfe0ea;
+            border-radius: 16px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            background: white;
+            margin-top: 4px;
+            transition: 0.2s;
+        }
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #2b7a4b;
+            box-shadow: 0 0 0 2px rgba(43,122,75,0.2);
+        }
+        .stats-panel {
+            background: #f1f7fc;
+            border-radius: 24px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+        .stat-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+        .profit {
+            color: #1f8a4c;
+            font-weight: 800;
+        }
+        .loss { color: #c2410c; }
+        .btn-update {
+            background: #1e4b2e;
+            color: white;
+            border: none;
+            padding: 12px 0;
+            width: 100%;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 1rem;
+            margin-top: 18px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-update:hover { background: #0f3b23; transform: scale(0.98); }
+        /* credit section - enhanced */
+        .credit-section {
+            background: white;
+            border-radius: 32px;
+            padding: 1.6rem 1.8rem;
+            margin-bottom: 40px;
+            border: 1px solid #e2edf2;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.03);
+        }
+        .credit-header {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .credit-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            align-items: flex-end;
+            background: #f8fafd;
+            padding: 20px;
+            border-radius: 28px;
+            margin-bottom: 24px;
+        }
+        .credit-form .input-group {
+            min-width: 140px;
+        }
+        .fuel-type-badge {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .fuel-type-badge label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .credit-list {
+            max-height: 350px;
+            overflow-y: auto;
+        }
+        .credit-item {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 14px 18px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #e0ecf3;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+            transition: all 0.2s;
+        }
+        .credit-item:hover {
+            background: #fefef7;
+            border-color: #cbdde9;
+        }
+        .credit-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: baseline;
+            font-weight: 500;
+        }
+        .credit-name {
+            font-weight: 700;
+            color: #1e4b2e;
+        }
+        .credit-fuel-type {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+        .credit-fuel-petrol {
+            background: #fee2d6;
+            color: #d45a2b;
+        }
+        .credit-fuel-diesel {
+            background: #e0f2e6;
+            color: #2c6e3f;
+        }
+        .credit-liters {
+            background: #eef2f8;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+        .credit-amount {
+            font-weight: 800;
+            color: #b45309;
+            font-size: 1.1rem;
+        }
+        .delete-credit {
+            background: #ffe4e2;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #a11;
+            transition: 0.2s;
+        }
+        .delete-credit:hover {
+            background: #ffceca;
+        }
+        /* reports */
+        .reports-section {
+            background: white;
+            border-radius: 32px;
+            padding: 1.6rem;
+            margin-bottom: 30px;
+            border: 1px solid #e2edf2;
+        }
+        .report-buttons {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+        .report-btn {
+            background: #eef2f8;
+            border: none;
+            padding: 10px 28px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .report-btn.active {
+            background: #1e4b2e;
+            color: white;
+        }
+        .stats-summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            justify-content: space-between;
+            margin-bottom: 32px;
+        }
+        .stat-block {
+            background: #f9fafc;
+            border-radius: 24px;
+            padding: 14px 20px;
+            flex: 1;
+            text-align: center;
+        }
+        canvas {
+            max-height: 280px;
+            width: 100%;
+        }
+        hr {
+            margin: 20px 0;
+            border-color: #e2edf2;
+        }
+        .footer-note {
+            text-align: center;
+            font-size: 0.75rem;
+            color: #6b8aae;
+            margin-top: 20px;
+        }
+        @media (max-width: 720px) {
+            .fuel-card { min-width: 100%; }
+            .credit-form { flex-direction: column; align-items: stretch; }
+            .credit-info { flex-direction: column; gap: 6px; }
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard-container">
+    <div class="header">
+        <div class="title">
+            <h1>⛽ Muzamil Fuel Station</h1>
+            <p>Live dip readings · Revenue & Profit Intelligence · Credit with Fuel Tracking</p>
+        </div>
+        <div class="date-badge" id="currentDate"></div>
+    </div>
+
+    <!-- Petrol & Diesel Cards -->
+    <div class="fuel-grid">
+        <!-- PETROL CARD -->
+        <div class="fuel-card petrol" id="petrolCard">
+            <h2>⛽ PETROL</h2>
+            <div class="input-row">
+                <div class="input-group"><label>📊 Dip (Liters)</label><input type="number" id="petrolDip" step="any" placeholder="Current stock L"></div>
+                <div class="input-group"><label>💰 Purchase Price (PKR/L)</label><input type="number" id="petrolPurchasePrice" step="any" placeholder="Cost per L"></div>
+                <div class="input-group"><label>🏷️ Selling Price (PKR/L)</label><input type="number" id="petrolSellingPrice" step="any" placeholder="Sell per L"></div>
+                <div class="input-group"><label>📆 Sold Today (Liters)</label><input type="number" id="petrolSoldToday" step="any" placeholder="Sold liters"></div>
+            </div>
+            <div class="stats-panel">
+                <div class="stat-line"><span>📈 Revenue (Today)</span><span id="petrolRevenue">0 PKR</span></div>
+                <div class="stat-line"><span>⚙️ Cost (Today)</span><span id="petrolCost">0 PKR</span></div>
+                <div class="stat-line"><span>✅ Profit (Today)</span><span id="petrolProfit" class="profit">0 PKR</span></div>
+                <div class="stat-line"><span>📦 Current Dip (Live)</span><span id="petrolDipDisplay">0 L</span></div>
+            </div>
+            <button class="btn-update" data-fuel="petrol">💾 Update Petrol Records</button>
+        </div>
+        <!-- DIESEL CARD -->
+        <div class="fuel-card diesel" id="dieselCard">
+            <h2>🛢️ DIESEL</h2>
+            <div class="input-row">
+                <div class="input-group"><label>📊 Dip (Liters)</label><input type="number" id="dieselDip" step="any" placeholder="Current stock L"></div>
+                <div class="input-group"><label>💰 Purchase Price (PKR/L)</label><input type="number" id="dieselPurchasePrice" step="any" placeholder="Cost per L"></div>
+                <div class="input-group"><label>🏷️ Selling Price (PKR/L)</label><input type="number" id="dieselSellingPrice" step="any" placeholder="Sell per L"></div>
+                <div class="input-group"><label>📆 Sold Today (Liters)</label><input type="number" id="dieselSoldToday" step="any" placeholder="Sold liters"></div>
+            </div>
+            <div class="stats-panel">
+                <div class="stat-line"><span>📈 Revenue (Today)</span><span id="dieselRevenue">0 PKR</span></div>
+                <div class="stat-line"><span>⚙️ Cost (Today)</span><span id="dieselCost">0 PKR</span></div>
+                <div class="stat-line"><span>✅ Profit (Today)</span><span id="dieselProfit" class="profit">0 PKR</span></div>
+                <div class="stat-line"><span>📦 Current Dip (Live)</span><span id="dieselDipDisplay">0 L</span></div>
+            </div>
+            <button class="btn-update" data-fuel="diesel">💾 Update Diesel Records</button>
+        </div>
+    </div>
+
+    <!-- ENHANCED CREDIT SECTION: Petrol/Diesel Liters Option -->
+    <div class="credit-section">
+        <div class="credit-header">
+            <h2>📋 Credit Ledger <span style="font-size:0.8rem; font-weight:normal;">(Track Fuel Taken on Credit)</span></h2>
+            <span style="font-size:0.8rem;">Record customer name, fuel type, liters & total amount</span>
+        </div>
+        <div class="credit-form">
+            <div class="input-group"><label>👤 Customer Name</label><input type="text" id="creditName" placeholder="e.g., Al-Fatah Traders"></div>
+            <div class="input-group"><label>📅 Date</label><input type="date" id="creditDate"></div>
+            <div class="input-group"><label>⛽ Fuel Type</label>
+                <select id="creditFuelType">
+                    <option value="petrol">⛽ Petrol</option>
+                    <option value="diesel">🛢️ Diesel</option>
+                </select>
+            </div>
+            <div class="input-group"><label>🔢 Liters Taken</label><input type="number" id="creditLiters" step="any" placeholder="Liters"></div>
+            <div class="input-group"><label>💰 Total Amount (PKR)</label><input type="number" id="creditAmount" step="any" placeholder="Auto-calculated or manual"></div>
+            <button id="addCreditBtn" style="background:#2c6e3f; border:none; padding:10px 28px; border-radius:40px; color:white; font-weight:bold; cursor:pointer;">+ Add Credit Entry</button>
+        </div>
+        <div id="creditListContainer" class="credit-list">
+            <!-- dynamic credit records -->
+        </div>
+        <div class="stat-line" style="margin-top:16px; justify-content:flex-end; padding:12px 0; border-top:1px solid #e2edf2;">
+            <strong>📊 Total Outstanding Credit: </strong><span id="totalCreditAmount" style="font-weight:800; font-size:1.3rem; color:#b45309;">0 PKR</span>
+        </div>
+    </div>
+
+    <!-- REPORTS: Weekly & Monthly -->
+    <div class="reports-section">
+        <h2>📅 Performance Reports</h2>
+        <div class="report-buttons">
+            <button class="report-btn active" id="weeklyReportBtn">📆 Weekly Report</button>
+            <button class="report-btn" id="monthlyReportBtn">🗓️ Monthly Report</button>
+        </div>
+        <div class="stats-summary" id="reportSummary">
+            <div class="stat-block"><span>⛽ Petrol Profit</span><br><strong id="reportPetrolProfit">0 PKR</strong></div>
+            <div class="stat-block"><span>🛢️ Diesel Profit</span><br><strong id="reportDieselProfit">0 PKR</strong></div>
+            <div class="stat-block"><span>💰 Total Profit (Fuel)</span><br><strong id="reportTotalProfit">0 PKR</strong></div>
+            <div class="stat-block"><span>🏦 Credit Total</span><br><strong id="reportCreditTotal">0 PKR</strong></div>
+        </div>
+        <canvas id="profitChart" width="400" height="200" style="max-height:260px; width:100%"></canvas>
+    </div>
+    <div class="footer-note">✅ All data saved locally (auto-persist). Credit entries track fuel type, liters, and amount. Updates are live.</div>
+</div>
+
+<script>
+    // ---------- STORAGE KEYS ----------
+    const STORAGE = {
+        petrol: "muzamil_petrol",
+        diesel: "muzamil_diesel",
+        credits: "muzamil_credits_v2",      // new structure: { name, date, fuelType, liters, amount }
+        history: "muzamil_history"
+    };
+
+    // Helper: today as YYYY-MM-DD
+    function getTodayISO() {
+        return new Date().toISOString().slice(0,10);
+    }
+
+    // Load fuel data
+    function loadFuelData(fuel) {
+        const defaultData = { dip: 5000, purchasePrice: 220, sellingPrice: 260, soldToday: 0, lastUpdated: getTodayISO() };
+        const stored = localStorage.getItem(STORAGE[fuel]);
+        if(stored) return JSON.parse(stored);
+        return defaultData;
+    }
+
+    function saveFuelData(fuel, data) {
+        localStorage.setItem(STORAGE[fuel], JSON.stringify(data));
+    }
+
+    // load credit entries (enhanced)
+    function loadCredits() {
+        const stored = localStorage.getItem(STORAGE.credits);
+        if(stored) return JSON.parse(stored);
+        return [];
+    }
+
+    function saveCredits(credits) {
+        localStorage.setItem(STORAGE.credits, JSON.stringify(credits));
+    }
+
+    // History: array of daily records
+    function loadHistory() {
+        const stored = localStorage.getItem(STORAGE.history);
+        if(stored) return JSON.parse(stored);
+        return [];
+    }
+
+    function saveHistory(history) {
+        localStorage.setItem(STORAGE.history, JSON.stringify(history));
+    }
+
+    // update current day's history snapshot
+    function updateTodayHistory(petrolData, dieselData) {
+        let history = loadHistory();
+        const today = getTodayISO();
+        const petrolProfitToday = (petrolData.sellingPrice - petrolData.purchasePrice) * (petrolData.soldToday || 0);
+        const dieselProfitToday = (dieselData.sellingPrice - dieselData.purchasePrice) * (dieselData.soldToday || 0);
+        const petrolRevenueToday = (petrolData.sellingPrice || 0) * (petrolData.soldToday || 0);
+        const dieselRevenueToday = (dieselData.sellingPrice || 0) * (dieselData.soldToday || 0);
+        
+        const existingIndex = history.findIndex(rec => rec.date === today);
+        const newRecord = {
+            date: today,
+            petrolProfit: petrolProfitToday,
+            dieselProfit: dieselProfitToday,
+            petrolRevenue: petrolRevenueToday,
+            dieselRevenue: dieselRevenueToday,
+            petrolSold: petrolData.soldToday || 0,
+            dieselSold: dieselData.soldToday || 0
+        };
+        if(existingIndex !== -1) {
+            history[existingIndex] = newRecord;
+        } else {
+            history.push(newRecord);
+        }
+        if(history.length > 90) history = history.slice(-90);
+        saveHistory(history);
+        return history;
+    }
+
+    // Update UI for petrol & diesel
+    function refreshUI() {
+        const petrol = loadFuelData('petrol');
+        const diesel = loadFuelData('diesel');
+        document.getElementById('petrolDip').value = petrol.dip;
+        document.getElementById('petrolPurchasePrice').value = petrol.purchasePrice;
+        document.getElementById('petrolSellingPrice').value = petrol.sellingPrice;
+        document.getElementById('petrolSoldToday').value = petrol.soldToday;
+        document.getElementById('dieselDip').value = diesel.dip;
+        document.getElementById('dieselPurchasePrice').value = diesel.purchasePrice;
+        document.getElementById('dieselSellingPrice').value = diesel.sellingPrice;
+        document.getElementById('dieselSoldToday').value = diesel.soldToday;
+        
+        const petrolRevenue = (petrol.sellingPrice * petrol.soldToday) || 0;
+        const petrolCost = (petrol.purchasePrice * petrol.soldToday) || 0;
+        const petrolProfitVal = petrolRevenue - petrolCost;
+        const dieselRevenue = (diesel.sellingPrice * diesel.soldToday) || 0;
+        const dieselCost = (diesel.purchasePrice * diesel.soldToday) || 0;
+        const dieselProfitVal = dieselRevenue - dieselCost;
+        
+        document.getElementById('petrolRevenue').innerText = petrolRevenue.toFixed(0) + " PKR";
+        document.getElementById('petrolCost').innerText = petrolCost.toFixed(0) + " PKR";
+        document.getElementById('petrolProfit').innerText = petrolProfitVal.toFixed(0) + " PKR";
+        document.getElementById('petrolDipDisplay').innerText = petrol.dip + " L";
+        document.getElementById('dieselRevenue').innerText = dieselRevenue.toFixed(0) + " PKR";
+        document.getElementById('dieselCost').innerText = dieselCost.toFixed(0) + " PKR";
+        document.getElementById('dieselProfit').innerText = dieselProfitVal.toFixed(0) + " PKR";
+        document.getElementById('dieselDipDisplay').innerText = diesel.dip + " L";
+        
+        updateTodayHistory(petrol, diesel);
+        renderCreditList();
+        
+        const isWeekly = document.getElementById('weeklyReportBtn').classList.contains('active');
+        if(isWeekly) generateWeeklyReport();
+        else generateMonthlyReport();
+    }
+    
+    // Save fuel data
+    function saveFuelFromInputs(fuelType) {
+        let fuel = loadFuelData(fuelType);
+        const dipInput = parseFloat(document.getElementById(`${fuelType}Dip`).value);
+        const purchasePrice = parseFloat(document.getElementById(`${fuelType}PurchasePrice`).value);
+        const sellingPrice = parseFloat(document.getElementById(`${fuelType}SellingPrice`).value);
+        const soldToday = parseFloat(document.getElementById(`${fuelType}SoldToday`).value);
+        
+        if(!isNaN(dipInput)) fuel.dip = dipInput;
+        if(!isNaN(purchasePrice)) fuel.purchasePrice = purchasePrice;
+        if(!isNaN(sellingPrice)) fuel.sellingPrice = sellingPrice;
+        if(!isNaN(soldToday)) fuel.soldToday = soldToday;
+        fuel.lastUpdated = getTodayISO();
+        saveFuelData(fuelType, fuel);
+        refreshUI();
+    }
+    
+    // Auto-calculate amount based on current selling price and liters
+    function autoCalculateAmount() {
+        const fuelType = document.getElementById('creditFuelType').value;
+        const liters = parseFloat(document.getElementById('creditLiters').value);
+        if(isNaN(liters) || liters <= 0) return;
+        
+        let pricePerLiter = 0;
+        if(fuelType === 'petrol') {
+            const petrolData = loadFuelData('petrol');
+            pricePerLiter = petrolData.sellingPrice || 260;
+        } else {
+            const dieselData = loadFuelData('diesel');
+            pricePerLiter = dieselData.sellingPrice || 240;
+        }
+        const calculatedAmount = liters * pricePerLiter;
+        document.getElementById('creditAmount').value = calculatedAmount.toFixed(0);
+    }
+    
+    // Credit handlers with enhanced data
+    function renderCreditList() {
+        const credits = loadCredits();
+        const container = document.getElementById('creditListContainer');
+        if(credits.length === 0) {
+            container.innerHTML = '<div style="text-align:center; padding:20px; color:#8da0b0;">📭 No credit records. Add a new credit entry above.</div>';
+            document.getElementById('totalCreditAmount').innerText = '0 PKR';
+            return;
+        }
+        let total = 0;
+        container.innerHTML = '';
+        credits.forEach((credit, idx) => {
+            total += credit.amount;
+            const fuelClass = credit.fuelType === 'petrol' ? 'credit-fuel-petrol' : 'credit-fuel-diesel';
+            const fuelIcon = credit.fuelType === 'petrol' ? '⛽' : '🛢️';
+            const fuelLabel = credit.fuelType === 'petrol' ? 'Petrol' : 'Diesel';
+            const div = document.createElement('div');
+            div.className = 'credit-item';
+            div.innerHTML = `
+                <div class="credit-info">
+                    <span class="credit-name">${escapeHtml(credit.name)}</span>
+                    <span class="credit-fuel-type ${fuelClass}">${fuelIcon} ${fuelLabel}</span>
+                    <span class="credit-liters">📊 ${credit.liters} L</span>
+                    <span>📅 ${credit.date}</span>
+                    <span class="credit-amount">💰 ${Number(credit.amount).toFixed(0)} PKR</span>
+                </div>
+                <button class="delete-credit" data-index="${idx}">✖ Remove</button>
+            `;
+            container.appendChild(div);
+        });
+        document.getElementById('totalCreditAmount').innerText = total.toFixed(0) + " PKR";
+        document.querySelectorAll('.delete-credit').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const index = parseInt(btn.getAttribute('data-index'));
+                let creditsArr = loadCredits();
+                creditsArr.splice(index,1);
+                saveCredits(creditsArr);
+                renderCreditList();
+                if(document.getElementById('weeklyReportBtn').classList.contains('active')) generateWeeklyReport(); 
+                else generateMonthlyReport();
+            });
+        });
+    }
+    
+    function addCredit() {
+        let name = document.getElementById('creditName').value.trim();
+        let date = document.getElementById('creditDate').value;
+        let fuelType = document.getElementById('creditFuelType').value;
+        let liters = parseFloat(document.getElementById('creditLiters').value);
+        let amount = parseFloat(document.getElementById('creditAmount').value);
+        
+        if(!name) { alert("Please enter customer name"); return; }
+        if(!date) date = getTodayISO();
+        if(isNaN(liters) || liters <= 0) { alert("Please enter valid liters (greater than 0)"); return; }
+        if(isNaN(amount) || amount <= 0) { alert("Please enter valid amount or use auto-calculate"); return; }
+        
+        const credits = loadCredits();
+        credits.push({ name, date, fuelType, liters, amount, createdAt: new Date().toISOString() });
+        saveCredits(credits);
+        
+        // Clear form
+        document.getElementById('creditName').value = '';
+        document.getElementById('creditLiters').value = '';
+        document.getElementById('creditAmount').value = '';
+        document.getElementById('creditDate').value = getTodayISO();
+        document.getElementById('creditFuelType').value = 'petrol';
+        
+        renderCreditList();
+        refreshUI();
+    }
+    
+    function escapeHtml(str) {
+        if(!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if(m === '&') return '&amp;';
+            if(m === '<') return '&lt;';
+            if(m === '>') return '&gt;';
+            return m;
+        });
+    }
+    
+    // Chart instance
+    let chart;
+    function renderChart(labels, petrolProfits, dieselProfits) {
+        const ctx = document.getElementById('profitChart').getContext('2d');
+        if(chart) chart.destroy();
+        chart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    { label: 'Petrol Profit (PKR)', data: petrolProfits, backgroundColor: '#d45a2b', borderRadius: 8 },
+                    { label: 'Diesel Profit (PKR)', data: dieselProfits, backgroundColor: '#2c6e3f', borderRadius: 8 }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'top' } } }
+        });
+    }
+    
+    // Weekly report
+    function generateWeeklyReport() {
+        const history = loadHistory();
+        const today = new Date();
+        const last7 = [];
+        for(let i=6; i>=0; i--) {
+            let d = new Date(today);
+            d.setDate(today.getDate() - i);
+            last7.push(d.toISOString().slice(0,10));
+        }
+        let petrolProfits = [], dieselProfits = [], labels = [];
+        let totalPetrolProfit = 0, totalDieselProfit = 0;
+        for(let date of last7) {
+            const record = history.find(h => h.date === date);
+            let pProfit = record ? record.petrolProfit : 0;
+            let dProfit = record ? record.dieselProfit : 0;
+            petrolProfits.push(pProfit);
+            dieselProfits.push(dProfit);
+            labels.push(date.slice(5));
+            totalPetrolProfit += pProfit;
+            totalDieselProfit += dProfit;
+        }
+        document.getElementById('reportPetrolProfit').innerText = totalPetrolProfit.toFixed(0) + " PKR";
+        document.getElementById('reportDieselProfit').innerText = totalDieselProfit.toFixed(0) + " PKR";
+        document.getElementById('reportTotalProfit').innerText = (totalPetrolProfit+totalDieselProfit).toFixed(0)+" PKR";
+        const credits = loadCredits();
+        const totalCredit = credits.reduce((sum,c)=>sum+c.amount,0);
+        document.getElementById('reportCreditTotal').innerText = totalCredit.toFixed(0)+" PKR";
+        renderChart(labels, petrolProfits, dieselProfits);
+    }
+    
+    // Monthly report (last 30 days)
+    function generateMonthlyReport() {
+        const history = loadHistory();
+        const today = new Date();
+        const last30 = [];
+        for(let i=29; i>=0; i--) {
+            let d = new Date(today);
+            d.setDate(today.getDate() - i);
+            last30.push(d.toISOString().slice(0,10));
+        }
+        let petrolProfits = [], dieselProfits = [], labels = [];
+        let totalPetrolProfit = 0, totalDieselProfit = 0;
+        for(let date of last30) {
+            const record = history.find(h => h.date === date);
+            let pProfit = record ? record.petrolProfit : 0;
+            let dProfit = record ? record.dieselProfit : 0;
+            petrolProfits.push(pProfit);
+            dieselProfits.push(dProfit);
+            labels.push(date.slice(5));
+            totalPetrolProfit += pProfit;
+            totalDieselProfit += dProfit;
+        }
+        document.getElementById('reportPetrolProfit').innerText = totalPetrolProfit.toFixed(0) + " PKR";
+        document.getElementById('reportDieselProfit').innerText = totalDieselProfit.toFixed(0) + " PKR";
+        document.getElementById('reportTotalProfit').innerText = (totalPetrolProfit+totalDieselProfit).toFixed(0)+" PKR";
+        const credits = loadCredits();
+        const totalCredit = credits.reduce((sum,c)=>sum+c.amount,0);
+        document.getElementById('reportCreditTotal').innerText = totalCredit.toFixed(0)+" PKR";
+        renderChart(labels, petrolProfits, dieselProfits);
+    }
+    
+    function setReportWeekly() {
+        document.getElementById('weeklyReportBtn').classList.add('active');
+        document.getElementById('monthlyReportBtn').classList.remove('active');
+        generateWeeklyReport();
+    }
+    function setReportMonthly() {
+        document.getElementById('monthlyReportBtn').classList.add('active');
+        document.getElementById('weeklyReportBtn').classList.remove('active');
+        generateMonthlyReport();
+    }
+    
+    // Event listeners
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('currentDate').innerText = new Date().toLocaleDateString('en-PK', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+        document.getElementById('creditDate').value = getTodayISO();
+        
+        // Auto-calculate amount when liters or fuel type changes
+        const litersInput = document.getElementById('creditLiters');
+        const fuelTypeSelect = document.getElementById('creditFuelType');
+        const updateAutoCalc = () => autoCalculateAmount();
+        litersInput.addEventListener('input', updateAutoCalc);
+        fuelTypeSelect.addEventListener('change', updateAutoCalc);
+        
+        refreshUI();
+        
+        document.querySelectorAll('.btn-update').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const fuel = btn.getAttribute('data-fuel');
+                saveFuelFromInputs(fuel);
+            });
+        });
+        document.getElementById('addCreditBtn').addEventListener('click', addCredit);
+        document.getElementById('weeklyReportBtn').addEventListener('click', setReportWeekly);
+        document.getElementById('monthlyReportBtn').addEventListener('click', setReportMonthly);
+        
+        setReportWeekly();
+    });
+</script>
+</body>
+</html>
